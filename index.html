@@ -39,6 +39,9 @@ h1{font-size:clamp(42px,8vw,72px);font-weight:400;letter-spacing:-2px;margin:12p
 .modal a{color:var(--wine);text-underline-offset:4px}
 .music{display:inline-block;margin-top:18px;padding:12px 18px;background:var(--wine);color:white!important;text-decoration:none;border-radius:3px;font:11px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase}
 .hint{font:11px Arial,sans-serif;color:#9b8e86;margin-top:22px}
+.modal video{max-width:100%;max-height:320px;margin:8px 0 18px;border-radius:3px;background:#000}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.actions .music{margin-top:0}
 @media(max-width:600px){main{padding:12px 14px 40px}.hero{padding-top:35px}.grid{grid-template-columns:repeat(3,1fr);gap:9px}.door{min-height:112px}.door .number{font-size:31px}.modal{padding:32px 20px 24px}}
 @media(max-width:370px){.grid{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -48,13 +51,13 @@ h1{font-size:clamp(42px,8vw,72px);font-weight:400;letter-spacing:-2px;margin:12p
   <header class="hero">
     <div class="eyebrow">Una sorpresita por día</div>
     <h1>Nuestro Diciembre</h1>
-    <p class="subtitle">24 días, mil recuerdos y sobre todo, mi cariño.</p>
+    <p class="subtitle">Algunos recuerdos y tonerías pero sobre todo, mi cariño.</p>
     <div class="rule"></div>
     <div class="today" id="todayLine">DICIEMBRE · 2026</div>
-    <p class="intro">Hay regalos que no se envuelven. Se guardan en una canción, en una fotografía, en unas palabras o en un momento juntos. Cada día tienes uno esperándote aquí.</p>
+    <p class="intro">Hay sorpresas que no son físicas, Cada día tienes una esperándote aquí.</p>
   </header>
   <section class="grid" id="calendar" aria-label="Calendario de Adviento"></section>
-  <p class="foot">HECHO CON AMOR <span class="heart">♥</span></p>
+  <p class="foot">Te quiero Lu <span class="heart">♥</span></p>
 </main>
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <article class="modal">
@@ -62,15 +65,21 @@ h1{font-size:clamp(42px,8vw,72px);font-weight:400;letter-spacing:-2px;margin:12p
     <div class="modal-day" id="modalDay"></div>
     <h2 id="modalTitle"></h2>
     <div id="modalBody" class="modal-content"></div>
-    <div class="hint">Un día más para seguir creando recuerdos juntos.</div>
+    <div class="hint">Vuelve mañana para descubir una nueva sorpresa.</div>
   </article>
 </div>
 <script>
 // PERSONALIZA AQUÍ: cambia el texto, las fotos y los enlaces de cada día.
 // Para una foto, pega una URL pública en "photo". Para música o vídeos, pega el enlace en "link".
 const surprises = [
- {type:"Carta",title:"Un comienzo bonito",text:"Quería empezar diciembre recordándote lo feliz que me hace compartir la vida contigo. Gracias por ser mi lugar favorito."},
- {type:"Fotografía",title:"Un recuerdo nuestro",text:"Cambia este texto por la historia de esta foto.",photo:"fotos/dia2.jpg", music:"musica/dia2.mp3"},
+ {type:
+   "Carta",title:"Un comienzo sencillito",
+    text:"Quería empezar el mes recordandote lo feliz que soy cuando estoy contigo. De hecho, estoy más feliz que nuestro futuro husky en nuestra futura piscina de una casa de una planta.",
+    photo:"fotos/dia1.jpg"},
+ {type:
+   "Fotografía",title:"Comienzo de algo épico",
+    text:"Recuerdas esta foto? \n Es una de las primeras fotos que tengo desde que estamos juntos. Aunque no pudiste estar toda la noche me hizo muchísima ilusión que podamos estar allí juntos y que tanto tu como yo disfrutaramos de nuestra compañía y la de nuestros amigos, celebrando el fin de una etapa juntos.",
+    photo:"fotos/dia2.jpg"}, 
  {type:"Canción",title:"La banda sonora de nosotros",text:"Esa canción que, cuando suena, me lleva directamente a ti.",link:"",linkLabel:"Escuchar nuestra canción"},
  {type:"Sorpresa",title:"Una pequeña pista",text:"Hoy tienes una misión: dame un abrazo largo, de esos que hacen que todo lo demás espere."},
  {type:"Carta",title:"Una de mis cosas favoritas",text:"Me encanta la forma en la que haces especiales hasta los días más normales."},
@@ -98,9 +107,23 @@ const surprises = [
 const icons={Carta:"✉",Fotografía:"♡",Canción:"♫",Plan:"✧",Enlace:"↗",Sorpresa:"✦"};
 const calendar=document.getElementById("calendar");
 const overlay=document.getElementById("overlay");
-//const maxDay = (new Date().getFullYear()===2026 && new Date().getMonth()===11) ? new Date().getDate() : (new Date()>new Date(2026,11,24)?24:0);
-const maxDay= 24;
+const params = new URLSearchParams(location.search);
+const CLAVE = "administrador";   // cámbiala por la tuya
+const isAdmin = params.get("admin") === CLAVE;
+
+const now = new Date();
+let maxDay = (now.getFullYear()===2026 && now.getMonth()===11)
+  ? now.getDate()
+  : (now > new Date(2026,11,24) ? 24 : 0);
+
+if(isAdmin){
+  maxDay = 24;                                   // tú ves todos los días
+  const sim = parseInt(params.get("dia"), 10);   // opcional: simular un día concreto
+  if(sim >= 1 && sim <= 24) maxDay = sim;
+}
+//const maxDay = 24;
 document.getElementById("todayLine").textContent = "DICIEMBRE · 2026";
+if(isAdmin) document.getElementById("todayLine").textContent = "MODO ADMIN · TODOS LOS DÍAS";
 for(let day=1;day<=24;day++){
  const item=surprises[day-1],btn=document.createElement("button");
  btn.className="door";btn.type="button";
@@ -120,39 +143,70 @@ function stopMusic() {
     currentAudio = null;
   }
 }
-function openDay(day){
- const item=surprises[day-1];
- document.getElementById("modalDay").textContent=`DÍA ${String(day).padStart(2,"0")} · ${item.type}`;
- document.getElementById("modalTitle").textContent=item.title;
- const body=document.getElementById("modalBody");body.replaceChildren();
- if(item.photo){const img=document.createElement("img");img.src=item.photo;img.alt="Recuerdo nuestro";body.appendChild(img);}
- const p=document.createElement("p");p.textContent=item.text;body.appendChild(p);
- if(item.link){const a=document.createElement("a");a.href=item.link;a.target="_blank";a.rel="noopener noreferrer";a.className="music";a.textContent=item.linkLabel||"Abrir sorpresa";body.appendChild(a);}
- // Detener cualquier canción anterior
- stopMusic();
-
- // Reproducir la música de esta casilla
- if (item.music) {
-   currentAudio = new Audio(item.music);
-   currentAudio.volume = 0.55;
-
-   currentAudio.play().catch(() => {
-     const button = document.createElement("button");
-     button.className = "music";
-     button.textContent = "♫ Reproducir canción";
-
-     button.onclick = () => {
-       currentAudio.play();
-       button.remove();
-     };
-
-     body.appendChild(button);
-   });
- }
- overlay.classList.add("show");
+function addButton(container, label, url){
+  const a = document.createElement("a");
+  a.href = url;
+  a.target = "_blank";              // se abre en una pestaña nueva
+  a.rel = "noopener noreferrer";
+  a.className = "music";
+  a.textContent = label;
+  container.appendChild(a);
 }
-function closeModal() {
+
+function openDay(day){
+  const item = surprises[day-1];
+  document.getElementById("modalDay").textContent = `DÍA ${String(day).padStart(2,"0")} · ${item.type}`;
+  document.getElementById("modalTitle").textContent = item.title;
+  const body = document.getElementById("modalBody");
+  body.replaceChildren();
+
+  // Imagen local o remota
+  if(item.photo){
+    const img = document.createElement("img");
+    img.src = item.photo; img.alt = "Recuerdo nuestro";
+    body.appendChild(img);
+  }
+
+  // Vídeo local (mp4/webm) con controles
+  if(item.video){
+    const v = document.createElement("video");
+    v.src = item.video; v.controls = true; v.playsInline = true; v.preload = "metadata";
+    body.appendChild(v);
+  }
+
+  // Texto
+  const p = document.createElement("p");
+  p.textContent = item.text;
+  body.appendChild(p);
+
+  // Botones: enlace antiguo (link) + lista nueva (buttons)
+  const buttons = [...(item.buttons || [])];
+  if(item.link) buttons.unshift({label: item.linkLabel || "Abrir sorpresa", url: item.link});
+  if(buttons.length){
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    buttons.forEach(b => addButton(actions, b.label || "Abrir", b.url));
+    body.appendChild(actions);
+  }
+
+  // Música
   stopMusic();
+  if(item.music){
+    currentAudio = new Audio(item.music);
+    currentAudio.volume = 0.55;
+    currentAudio.play().catch(() => {
+      const button = document.createElement("button");
+      button.className = "music";
+      button.textContent = "♫ Reproducir canción";
+      button.onclick = () => { currentAudio.play(); button.remove(); };
+      body.appendChild(button);
+    });
+  }
+  overlay.classList.add("show");
+}
+function closeModal(){
+  stopMusic();
+  document.querySelectorAll("#modalBody video").forEach(v => v.pause());
   overlay.classList.remove("show");
 }
 document.getElementById("close").addEventListener("click",closeModal);
