@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7f2eb">
+<title>Nuestro Diciembre</title>
+<style>
+:root{--cream:#f7f2eb;--paper:#fffdf9;--ink:#463b39;--muted:#8d7e78;--wine:#874b55;--gold:#c5a36b;--line:#e9dfd4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+main{max-width:980px;margin:auto;padding:28px 20px 60px}
+.hero{text-align:center;padding:44px 12px 30px}
+.eyebrow{font:11px/1.5 Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--wine)}
+h1{font-size:clamp(42px,8vw,72px);font-weight:400;letter-spacing:-2px;margin:12px 0 8px}
+.subtitle{font-size:17px;color:var(--muted);font-style:italic;margin:0 auto 22px}
+.rule{width:54px;height:1px;background:var(--gold);margin:22px auto}
+.today{font:12px Arial,sans-serif;letter-spacing:1px;color:var(--muted)}
+.intro{max-width:540px;margin:18px auto 0;font-size:15px;line-height:1.7;color:#756762}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:30px auto;max-width:760px}
+.door{position:relative;min-height:132px;border:1px solid var(--line);border-radius:5px;background:var(--paper);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:transform .2s,box-shadow .2s;padding:12px}
+.door:not(:disabled):hover{transform:translateY(-3px);box-shadow:0 8px 24px #6b4c3a16}
+.door .number{font-size:36px;font-weight:400;color:var(--wine)}
+.door .label{font:10px Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.door .tiny{font-size:17px;color:var(--gold)}
+.door:disabled{cursor:default;opacity:.62;background:#f1ece5}
+.door.opened{border-color:#d8c6b5;background:#fbf6ef}
+.door.opened .number{color:var(--gold)}
+.foot{text-align:center;color:var(--muted);font:11px Arial,sans-serif;letter-spacing:1px;margin-top:30px}
+.heart{color:var(--wine)}
+.overlay{position:fixed;inset:0;background:#211817a8;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
+.overlay.show{display:flex}
+.modal{background:var(--paper);width:min(560px,100%);max-height:90vh;overflow:auto;padding:34px 28px 28px;position:relative;border-radius:6px;text-align:center;box-shadow:0 20px 80px #0003}
+.close{position:absolute;right:15px;top:12px;border:0;background:none;font-size:25px;color:var(--muted);cursor:pointer}
+.modal-day{font:11px Arial,sans-serif;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
+.modal h2{font-size:34px;font-weight:400;margin:12px 0 20px}
+.modal-content{font-size:16px;line-height:1.8;color:#6d5e59;white-space:pre-wrap}
+.modal img{max-width:100%;max-height:320px;object-fit:cover;margin:8px 0 18px;border-radius:3px}
+.modal a{color:var(--wine);text-underline-offset:4px}
+.music{display:inline-block;margin-top:18px;padding:12px 18px;background:var(--wine);color:white!important;text-decoration:none;border-radius:3px;font:11px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase}
+.hint{font:11px Arial,sans-serif;color:#9b8e86;margin-top:22px}
+@media(max-width:600px){main{padding:12px 14px 40px}.hero{padding-top:35px}.grid{grid-template-columns:repeat(3,1fr);gap:9px}.door{min-height:112px}.door .number{font-size:31px}.modal{padding:32px 20px 24px}}
+@media(max-width:370px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="eyebrow">Una sorpresita por día</div>
+    <h1>Nuestro Diciembre</h1>
+    <p class="subtitle">24 días, mil recuerdos y sobre todo, mi cariño.</p>
+    <div class="rule"></div>
+    <div class="today" id="todayLine">DICIEMBRE · 2026</div>
+    <p class="intro">Hay regalos que no se envuelven. Se guardan en una canción, en una fotografía, en unas palabras o en un momento juntos. Cada día tienes uno esperándote aquí.</p>
+  </header>
+  <section class="grid" id="calendar" aria-label="Calendario de Adviento"></section>
+  <p class="foot">HECHO CON AMOR <span class="heart">♥</span></p>
+</main>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <article class="modal">
+    <button class="close" id="close" aria-label="Cerrar">×</button>
+    <div class="modal-day" id="modalDay"></div>
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody" class="modal-content"></div>
+    <div class="hint">Un día más para seguir creando recuerdos juntos.</div>
+  </article>
+</div>
+<script>
+// PERSONALIZA AQUÍ: cambia el texto, las fotos y los enlaces de cada día.
+// Para una foto, pega una URL pública en "photo". Para música o vídeos, pega el enlace en "link".
+const surprises = [
+ {type:"Carta",title:"Un comienzo bonito",text:"Quería empezar diciembre recordándote lo feliz que me hace compartir la vida contigo. Gracias por ser mi lugar favorito."},
+ {type:"Fotografía",title:"Un recuerdo nuestro",text:"Cambia este texto por la historia de esta foto.",photo:"fotos/dia2.jpg", music:"musica/dia2.mp3"},
+ {type:"Canción",title:"La banda sonora de nosotros",text:"Esa canción que, cuando suena, me lleva directamente a ti.",link:"",linkLabel:"Escuchar nuestra canción"},
+ {type:"Sorpresa",title:"Una pequeña pista",text:"Hoy tienes una misión: dame un abrazo largo, de esos que hacen que todo lo demás espere."},
+ {type:"Carta",title:"Una de mis cosas favoritas",text:"Me encanta la forma en la que haces especiales hasta los días más normales."},
+ {type:"Fotografía",title:"Un instante que guardo",text:"Añade aquí una foto y cuenta por qué es especial.",photo:""},
+ {type:"Plan",title:"Una cita pendiente",text:"Vale por una cita elegida por mí. Tú solo tienes que venir con ganas de disfrutar."},
+ {type:"Enlace",title:"Un rincón para nosotros",text:"Añade aquí un enlace a un vídeo, álbum, mapa o recuerdo compartido.",link:"",linkLabel:"Abrir nuestra sorpresa"},
+ {type:"Carta",title:"Si pudiera pedir un deseo",text:"Pediría muchos días más a tu lado, con risas, planes improvisados y mucho cariño."},
+ {type:"Fotografía",title:"Nuestra pequeña historia",text:"Sustituye este texto por el recuerdo que quieras compartir.",photo:""},
+ {type:"Canción",title:"Una canción para ti",text:"Porque hay sentimientos que a veces se explican mejor con música.",link:"",linkLabel:"Dale al play"},
+ {type:"Plan",title:"Hoy nos toca...",text:"Vale por una noche de película, manta y algo rico para picar. El plan lo ponemos nosotros."},
+ {type:"Carta",title:"Gracias por...",text:"Gracias por tu paciencia, tus abrazos, tus ocurrencias y por hacer equipo conmigo."},
+ {type:"Fotografía",title:"Un día inolvidable",text:"Añade una foto de uno de esos días que repetirías una y otra vez.",photo:""},
+ {type:"Sorpresa",title:"Elige tu premio",text:"Hoy puedes pedirme un masaje, elegir la cena o escoger nuestro próximo plan. Tú mandas."},
+ {type:"Enlace",title:"Un recuerdo en movimiento",text:"Pega aquí el enlace a un vídeo vuestro o a un recuerdo especial.",link:"",linkLabel:"Ver nuestro recuerdo"},
+ {type:"Carta",title:"Lo que deseo para nosotros",text:"Que nunca nos falten las ganas de cuidarnos, escucharnos y seguir eligiéndonos."},
+ {type:"Canción",title:"Nuestra canción de hoy",text:"Una canción para acompañar este día y recordarte que estoy pensando en ti.",link:"",linkLabel:"Escuchar"},
+ {type:"Plan",title:"Un plan sorpresa",text:"Reserva un ratito para nosotros. La única pista: hoy toca hacer algo diferente."},
+ {type:"Fotografía",title:"Así de felices",text:"Añade una fotografía que te saque una sonrisa cada vez que la veas.",photo:""},
+ {type:"Carta",title:"Mi lugar favorito",text:"Mi lugar favorito no es un sitio: es donde puedo estar contigo."},
+ {type:"Enlace",title:"Algo que quiero compartir",text:"Añade un enlace a una lista de deseos, una receta, un destino o cualquier cosa que quieras vivir conmigo.",link:"",linkLabel:"Descubrir"},
+ {type:"Sorpresa",title:"Mañana es un día especial",text:"Ya casi llegamos al final. Hoy solo quiero decirte que me hace ilusión todo lo que todavía nos queda por vivir."},
+ {type:"Carta",title:"Feliz Navidad, mi amor",text:"Este calendario termina, pero ojalá nuestra colección de recuerdos no deje de crecer. Gracias por cada día, por cada risa y por ser tú. Te quiero.  ❤️"}
+];
+
+const icons={Carta:"✉",Fotografía:"♡",Canción:"♫",Plan:"✧",Enlace:"↗",Sorpresa:"✦"};
+const calendar=document.getElementById("calendar");
+const overlay=document.getElementById("overlay");
+//const maxDay = (new Date().getFullYear()===2026 && new Date().getMonth()===11) ? new Date().getDate() : (new Date()>new Date(2026,11,24)?24:0);
+const maxDay= 24;
+document.getElementById("todayLine").textContent = "DICIEMBRE · 2026";
+for(let day=1;day<=24;day++){
+ const item=surprises[day-1],btn=document.createElement("button");
+ btn.className="door";btn.type="button";
+ const unlocked = day<=maxDay;
+ btn.disabled=!unlocked;
+ btn.innerHTML=`<span class="number">${String(day).padStart(2,"0")}</span><span class="tiny">${unlocked?(icons[item.type]||"♡"):"✧"}</span><span class="label">${unlocked?"Abrir":"Próximamente"}</span>`;
+ btn.setAttribute("aria-label",unlocked?`Abrir día ${day}`:`Día ${day}, todavía cerrado`);
+ if(unlocked)btn.addEventListener("click",()=>openDay(day));
+ calendar.appendChild(btn);
+}
+let currentAudio = null;
+
+function stopMusic() {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+    currentAudio = null;
+  }
+}
+function openDay(day){
+ const item=surprises[day-1];
+ document.getElementById("modalDay").textContent=`DÍA ${String(day).padStart(2,"0")} · ${item.type}`;
+ document.getElementById("modalTitle").textContent=item.title;
+ const body=document.getElementById("modalBody");body.replaceChildren();
+ if(item.photo){const img=document.createElement("img");img.src=item.photo;img.alt="Recuerdo nuestro";body.appendChild(img);}
+ const p=document.createElement("p");p.textContent=item.text;body.appendChild(p);
+ if(item.link){const a=document.createElement("a");a.href=item.link;a.target="_blank";a.rel="noopener noreferrer";a.className="music";a.textContent=item.linkLabel||"Abrir sorpresa";body.appendChild(a);}
+ // Detener cualquier canción anterior
+ stopMusic();
+
+ // Reproducir la música de esta casilla
+ if (item.music) {
+   currentAudio = new Audio(item.music);
+   currentAudio.volume = 0.55;
+
+   currentAudio.play().catch(() => {
+     const button = document.createElement("button");
+     button.className = "music";
+     button.textContent = "♫ Reproducir canción";
+
+     button.onclick = () => {
+       currentAudio.play();
+       button.remove();
+     };
+
+     body.appendChild(button);
+   });
+ }
+ overlay.classList.add("show");
+}
+function closeModal() {
+  stopMusic();
+  overlay.classList.remove("show");
+}
+document.getElementById("close").addEventListener("click",closeModal);
+overlay.addEventListener("click",e=>{if(e.target===overlay)closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+</script>
+</body>
+</html>
