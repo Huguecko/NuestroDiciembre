@@ -80,9 +80,16 @@ const surprises = [
    "Fotografía",title:"Comienzo de algo épico",
     text:"Recuerdas esta foto? \n Es una de las primeras fotos que tengo desde que estamos juntos. Aunque no pudiste estar toda la noche me hizo muchísima ilusión que podamos estar allí juntos y que tanto tu como yo disfrutaramos de nuestra compañía y la de nuestros amigos, celebrando el fin de una etapa juntos.",
     photo:"fotos/dia2.jpg"}, 
- {type:"Canción",title:"La banda sonora de nosotros",text:"Esa canción que, cuando suena, me lleva directamente a ti.",link:"",linkLabel:"Escuchar nuestra canción"},
- {type:"Sorpresa",title:"Una pequeña pista",text:"Hoy tienes una misión: dame un abrazo largo, de esos que hacen que todo lo demás espere."},
- {type:"Carta",title:"Una de mis cosas favoritas",text:"Me encanta la forma en la que haces especiales hasta los días más normales."},
+ {type:
+    "Carta",title:"Seguimos con los principios",
+    text:"Empezamos con la música. ¿Recuerdas esta canción?. Yo no la olvidaré en la vida. Te quiero Lu", 
+    music:"musica/dia3.mp3"},
+ {type:
+    "Sorpresa",title:"Sorepresa para mi princesa",
+    text:"Muy buenas princesa! ¿Te gustaron las luces de ayer?. Espero que te fliparan, aunque creo que podríamos ir a un sitio con mejores luces, tú me dices cuando hacemos las maletas.",
+    link:"https://www.google.es/maps/place/Torre+Eiffel/@48.8583701,2.2919064,582m/data=!3m2!1e3!4b1!4m6!3m5!1s0x47e66e2964e34e2d:0x8ddca9ee380ef7e0!8m2!3d48.8583701!4d2.2944813!16zL20vMDJqODE?entry=ttu&g_ep=EgoyMDI2MTEzMC4wIKXMDSoASAFQAw%3D%3D",linkLabel:"Pulsa para descubrir el destino"},
+ {type:"Carta",title:"Un detalle tuyo que me encanta",
+    text:"Me encanta que a veces sabes mejor que yo lo que quiero y lo que necesito."},
  {type:"Fotografía",title:"Un instante que guardo",text:"Añade aquí una foto y cuenta por qué es especial.",photo:""},
  {type:"Plan",title:"Una cita pendiente",text:"Vale por una cita elegida por mí. Tú solo tienes que venir con ganas de disfrutar."},
  {type:"Enlace",title:"Un rincón para nosotros",text:"Añade aquí un enlace a un vídeo, álbum, mapa o recuerdo compartido.",link:"",linkLabel:"Abrir nuestra sorpresa"},
@@ -90,7 +97,8 @@ const surprises = [
  {type:"Fotografía",title:"Nuestra pequeña historia",text:"Sustituye este texto por el recuerdo que quieras compartir.",photo:""},
  {type:"Canción",title:"Una canción para ti",text:"Porque hay sentimientos que a veces se explican mejor con música.",link:"",linkLabel:"Dale al play"},
  {type:"Plan",title:"Hoy nos toca...",text:"Vale por una noche de película, manta y algo rico para picar. El plan lo ponemos nosotros."},
- {type:"Carta",title:"Gracias por...",text:"Gracias por tu paciencia, tus abrazos, tus ocurrencias y por hacer equipo conmigo."},
+ {type:"Carta",title:"Otro detalle tuyo que me encanta",
+    text:"Creo que nunca te lo he dicho, pero no sabes la ilusión que me hace cuando te digo que quiero ir a verte y me demuestras la misma ilusión de una nena de 7 años mas feliz que una perdiz."},
  {type:"Fotografía",title:"Un día inolvidable",text:"Añade una foto de uno de esos días que repetirías una y otra vez.",photo:""},
  {type:"Sorpresa",title:"Elige tu premio",text:"Hoy puedes pedirme un masaje, elegir la cena o escoger nuestro próximo plan. Tú mandas."},
  {type:"Enlace",title:"Un recuerdo en movimiento",text:"Pega aquí el enlace a un vídeo vuestro o a un recuerdo especial.",link:"",linkLabel:"Ver nuestro recuerdo"},
@@ -110,7 +118,6 @@ const overlay=document.getElementById("overlay");
 const params = new URLSearchParams(location.search);
 const CLAVE = "administrador";   // cámbiala por la tuya
 const isAdmin = params.get("admin") === CLAVE;
-
 const now = new Date();
 let maxDay = (now.getFullYear()===2026 && now.getMonth()===11)
   ? now.getDate()
@@ -121,7 +128,7 @@ if(isAdmin){
   const sim = parseInt(params.get("dia"), 10);   // opcional: simular un día concreto
   if(sim >= 1 && sim <= 24) maxDay = sim;
 }
-//const maxDay = 24;
+//if (location.protocol === "file:" || location.hostname === "localhost" || location.hostname === "127.0.0.1") maxDay = 24;
 document.getElementById("todayLine").textContent = "DICIEMBRE · 2026";
 if(isAdmin) document.getElementById("todayLine").textContent = "MODO ADMIN · TODOS LOS DÍAS";
 for(let day=1;day<=24;day++){
