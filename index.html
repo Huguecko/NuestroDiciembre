@@ -90,8 +90,10 @@ const surprises = [
     link:"https://www.google.es/maps/place/Torre+Eiffel/@48.8583701,2.2919064,582m/data=!3m2!1e3!4b1!4m6!3m5!1s0x47e66e2964e34e2d:0x8ddca9ee380ef7e0!8m2!3d48.8583701!4d2.2944813!16zL20vMDJqODE?entry=ttu&g_ep=EgoyMDI2MTEzMC4wIKXMDSoASAFQAw%3D%3D",linkLabel:"Pulsa para descubrir el destino"},
  {type:"Carta",title:"Un detalle tuyo que me encanta",
     text:"Me encanta que a veces sabes mejor que yo lo que quiero y lo que necesito."},
- {type:"Fotografía",title:"Un instante que guardo",text:"Añade aquí una foto y cuenta por qué es especial.",photo:""},
- {type:"Plan",title:"Una cita pendiente",text:"Vale por una cita elegida por mí. Tú solo tienes que venir con ganas de disfrutar."},
+ {type:"Fotografía",title:"¿Te gusta esta casita?",
+    text:"A mi me parece una casita de una plantita magnifica, ve tomando nota.",
+    photo:"dia6"},
+ {type:"Plan",title:"Planecito chulo",text:"Vale por una cita elegida por mí. Tú solo tienes que venir con ganas de disfrutar."},
  {type:"Enlace",title:"Un rincón para nosotros",text:"Añade aquí un enlace a un vídeo, álbum, mapa o recuerdo compartido.",link:"",linkLabel:"Abrir nuestra sorpresa"},
  {type:"Carta",title:"Si pudiera pedir un deseo",text:"Pediría muchos días más a tu lado, con risas, planes improvisados y mucho cariño."},
  {type:"Fotografía",title:"Nuestra pequeña historia",text:"Sustituye este texto por el recuerdo que quieras compartir.",photo:""},
@@ -128,7 +130,7 @@ if(isAdmin){
   const sim = parseInt(params.get("dia"), 10);   // opcional: simular un día concreto
   if(sim >= 1 && sim <= 24) maxDay = sim;
 }
-//if (location.protocol === "file:" || location.hostname === "localhost" || location.hostname === "127.0.0.1") maxDay = 24;
+if (location.protocol === "file:" || location.hostname === "localhost" || location.hostname === "127.0.0.1") maxDay = 24;
 document.getElementById("todayLine").textContent = "DICIEMBRE · 2026";
 if(isAdmin) document.getElementById("todayLine").textContent = "MODO ADMIN · TODOS LOS DÍAS";
 for(let day=1;day<=24;day++){
