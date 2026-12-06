@@ -76,27 +76,47 @@ const surprises = [
    "Carta",title:"Un comienzo sencillito",
     text:"Quería empezar el mes recordandote lo feliz que soy cuando estoy contigo. De hecho, estoy más feliz que nuestro futuro husky en nuestra futura piscina de una casa de una planta.",
     photo:"fotos/dia1.jpg"},
+
  {type:
    "Fotografía",title:"Comienzo de algo épico",
     text:"Recuerdas esta foto? \n Es una de las primeras fotos que tengo desde que estamos juntos. Aunque no pudiste estar toda la noche me hizo muchísima ilusión que podamos estar allí juntos y que tanto tu como yo disfrutaramos de nuestra compañía y la de nuestros amigos, celebrando el fin de una etapa juntos.",
     photo:"fotos/dia2.jpg"}, 
+
  {type:
     "Carta",title:"Seguimos con los principios",
     text:"Empezamos con la música. ¿Recuerdas esta canción?. Yo no la olvidaré en la vida. Te quiero Lu", 
     music:"musica/dia3.mp3"},
+
  {type:
-    "Sorpresa",title:"Sorepresa para mi princesa",
+    "Sorpresa",title:"Sorpresa para mi princesa",
     text:"Muy buenas princesa! ¿Te gustaron las luces de ayer?. Espero que te fliparan, aunque creo que podríamos ir a un sitio con mejores luces, tú me dices cuando hacemos las maletas.",
     link:"https://www.google.es/maps/place/Torre+Eiffel/@48.8583701,2.2919064,582m/data=!3m2!1e3!4b1!4m6!3m5!1s0x47e66e2964e34e2d:0x8ddca9ee380ef7e0!8m2!3d48.8583701!4d2.2944813!16zL20vMDJqODE?entry=ttu&g_ep=EgoyMDI2MTEzMC4wIKXMDSoASAFQAw%3D%3D",linkLabel:"Pulsa para descubrir el destino"},
- {type:"Carta",title:"Un detalle tuyo que me encanta",
+ 
+    {type:"Carta",title:"Un detalle tuyo que me encanta",
     text:"Me encanta que a veces sabes mejor que yo lo que quiero y lo que necesito."},
+
  {type:"Fotografía",title:"¿Te gusta esta casita?",
+
     text:"A mi me parece una casita de una plantita magnifica, ve tomando nota.",
-    photo:"dia6"},
- {type:"Plan",title:"Planecito chulo",text:"Vale por una cita elegida por mí. Tú solo tienes que venir con ganas de disfrutar."},
- {type:"Enlace",title:"Un rincón para nosotros",text:"Añade aquí un enlace a un vídeo, álbum, mapa o recuerdo compartido.",link:"",linkLabel:"Abrir nuestra sorpresa"},
- {type:"Carta",title:"Si pudiera pedir un deseo",text:"Pediría muchos días más a tu lado, con risas, planes improvisados y mucho cariño."},
- {type:"Fotografía",title:"Nuestra pequeña historia",text:"Sustituye este texto por el recuerdo que quieras compartir.",photo:""},
+    photo:"fotos/dia6.jpg"},
+
+ {type:"Canción",title:"Tema histórico",
+    text:"Aún sigo esperando el día en el que deje de acordarme de ti cuando suenan estos temas",
+    music:"musica/dia7.mp3"},
+
+ {type:"Lugar",
+    title:"Allí donde pasábamos las horas charlando",
+    text:"Vamos, adivínalo antes de pulsar el boton, ¿donde puede ser?.",
+    link:"https://maps.app.goo.gl/bJyq4EAsfo9WmCTm9",
+    linkLabel:"Máquina de teletransportación"},
+
+ {type:"Carta",title:"Curiosidad",
+    text:"¿Sabes? Creo que las noches acurrucadito a tu lado han pasado a ser de mis experiencias favoritas."},
+
+ {type:"Carta",title:"¿Problemas? Yo te ayudo (cuando necesites)",
+    text:"Sé que a veces te cuesta un pelín abrirte y decirme lo que sientes, aunque ya vamos mejorando eso poquito a poco. Pero va, dale al botón que te doy un empujoncito. \n AVISO!!! Como no reciba el mensaje daré por sentado que no me quieres 😭",
+    whatsapp:"Hola guapo, tienes novia????? creo que estoy interesada. Por cierto, vas al gym?????"},
+
  {type:"Canción",title:"Una canción para ti",text:"Porque hay sentimientos que a veces se explican mejor con música.",link:"",linkLabel:"Dale al play"},
  {type:"Plan",title:"Hoy nos toca...",text:"Vale por una noche de película, manta y algo rico para picar. El plan lo ponemos nosotros."},
  {type:"Carta",title:"Otro detalle tuyo que me encanta",
@@ -162,6 +182,8 @@ function addButton(container, label, url){
   container.appendChild(a);
 }
 
+const WA_NUMERO = "34671684534";
+
 function openDay(day){
   const item = surprises[day-1];
   document.getElementById("modalDay").textContent = `DÍA ${String(day).padStart(2,"0")} · ${item.type}`;
@@ -210,6 +232,14 @@ function openDay(day){
       button.onclick = () => { currentAudio.play(); button.remove(); };
       body.appendChild(button);
     });
+  }
+  // Botón de WhatsApp (solo en los días que tengan "whatsapp")
+  if(item.whatsapp){
+    const waWrap = document.createElement("div");
+    waWrap.className = "actions";
+    const label = item.whatsappLabel || "♡ Mandarle un mensaje";
+    addButton(waWrap, label, "https://wa.me/" + WA_NUMERO + "?text=" + encodeURIComponent(item.whatsapp));
+    body.appendChild(waWrap);
   }
   overlay.classList.add("show");
 }
